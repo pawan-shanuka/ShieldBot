@@ -1,19 +1,24 @@
- # ShieldBot – AI Insurance Assistant
+# ShieldBot – AI Insurance Assistant
 
 ## 1. Project Overview
 
 ShieldBot is a Retrieval-Augmented Generation (RAG) based
-AI insurance assistant developed for Ceylon Shield Insurance
-as an educational project.
+AI insurance assistant developed for the fictional
+Ceylon Shield Insurance company as an educational project.
 
-It is designed to provide accurate, context-grounded answers
-about insurance products, policy conditions, claims procedures,
-and customer services.
+The system is designed to provide accurate, reliable, and
+context-grounded answers about insurance products, policy
+conditions, claims procedures, and customer services.
+
+ShieldBot combines hybrid retrieval, metadata filtering,
+cross-encoder reranking, conversational memory, and
+large language models to improve answer quality.
 
 ## 2. Key Features
 
 - Smart document ingestion with YAML metadata extraction
 - Structure-aware Markdown chunking
+- Preservation of document metadata and section information
 - Policy version control
 - Customer audience filtering
 - Hybrid retrieval using BM25 and vector search
@@ -24,19 +29,22 @@ and customer services.
 - Gradio chat interface
 - Real-time response streaming
 - User feedback and logging
+- Hugging Face Spaces deployment
 
 ## 3. Technologies Used
 
-- Python 3.12
-- OpenAI API
-- LangChain
-- ChromaDB
-- BM25
-- Sentence Transformers
-- Gradio
-- Hugging Face Spaces
-- Python Frontmatter
-- uv
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Development language |
+| OpenAI API | Embeddings and answer generation |
+| LangChain | RAG pipeline development |
+| ChromaDB | Vector storage and semantic retrieval |
+| BM25 | Keyword-based retrieval |
+| Sentence Transformers | Cross-encoder reranking |
+| Python Frontmatter | YAML metadata extraction |
+| Gradio | Chat interface |
+| Hugging Face Spaces | Application deployment |
+| uv | Python environment and dependency management |
 
 ## 4. System Architecture
 
@@ -44,35 +52,82 @@ and customer services.
 flowchart TD
     A[Markdown Knowledge Base] --> B[YAML Metadata Extraction]
     B --> C[Structure-aware Chunking]
-    C --> E[Chroma Vector Store]
+
+    C --> E[OpenAI Embeddings]
+    E --> F[Chroma Vector Store]
+
     C --> D[Version and Audience Filtering]
-    D --> F[BM25 Index]
+    D --> G[BM25 Index]
 
-    G[User Question and Conversation History] --> H[Query Rewriting]
+    H[User Question] --> I[Query Rewriting and Memory]
+    I --> J[Filtered Vector Retrieval]
+    I --> K[BM25 Retrieval]
 
-    H --> V[Filtered Vector Search]
-    E --> V
-    V --> I[Hybrid Retrieval]
-    F --> I
-    H --> I
+    F --> J
+    G --> K
 
-    I --> J[Cross-Encoder Reranking]
-    J --> K[Retrieved Context and Metadata]
-    K --> L[LLM with Guardrails]
-    L --> M[Answer with Citations]
-    M --> N[Gradio Chat Interface]
-    N --> O[Feedback and Logging]
+    J --> L[Hybrid Retrieval]
+    K --> L
+
+    L --> M[Cross-Encoder Reranking]
+    M --> N[Relevant Context and Metadata]
+    N --> O[LLM with Guardrails]
+    O --> P[Grounded Answer with Citations]
+    P --> Q[Gradio Chat Interface]
+    Q --> R[Feedback and Logging]
 ```
 
-The system combines semantic and keyword-based retrieval
-to identify relevant documents. Metadata filtering is
-designed to ensure that only active and authorized documents
-are retrieved in Customer mode.
+### Architecture Description
 
-Retrieved documents are reranked before being passed to the
-language model for grounded answer generation.
+1. Markdown documents are loaded from the knowledge base.
 
-## 5. Installation and Setup
+2. YAML front matter is extracted and stored as metadata.
+
+3. Documents are divided into structure-aware chunks based
+   on Markdown headings and sections.
+
+4. Metadata filters restrict retrieval according to
+   policy status and document audience.
+
+5. OpenAI embeddings are generated and stored in ChromaDB.
+
+6. BM25 keyword retrieval is combined with semantic
+   vector retrieval.
+
+7. Retrieved chunks are ranked using a cross-encoder model.
+
+8. Relevant context and source metadata are passed
+   to the language model.
+
+9. The language model generates grounded answers
+   using insurance-specific guardrails.
+
+10. Responses and citations are displayed through
+    the Gradio chat interface.
+
+## 5. Project Structure
+
+```text
+ShieldBot/
+├── shieldbot.ipynb
+├── app.py
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+The following files and directories are maintained locally
+and excluded from the public GitHub repository:
+
+```text
+.env
+.venv/
+ceylon_shield_knowledge_base/
+ragproject1_db/
+feedback.csv
+```
+
+## 6. Installation and Setup
 
 ### Step 1 – Clone the repository
 
@@ -81,9 +136,9 @@ git clone https://github.com/pawan-shanuka/ShieldBot.git
 cd ShieldBot
 ```
 
-### Step 2 – Set up the Python environment
+### Step 2 – Create the Python environment
 
-Install uv if it is not already installed.
+Install uv if it is not already available.
 
 ```bash
 uv python install 3.12
@@ -96,13 +151,13 @@ uv venv --python 3.12
 uv pip install -r requirements.txt
 ```
 
-If the notebook kernel package is not installed:
+If the Jupyter notebook kernel package is missing:
 
 ```bash
 uv pip install ipykernel
 ```
 
-### Step 4 – Configure the API key
+### Step 4 – Configure the OpenAI API key
 
 Create a `.env` file in the project root directory.
 
@@ -112,174 +167,291 @@ OPENAI_API_KEY=your_api_key_here
 
 Replace the placeholder with your own OpenAI API key.
 
-The `.env` file must not be uploaded to GitHub.
+The actual API key must not be included in the source code
+or uploaded to GitHub.
 
 ### Step 5 – Add the knowledge base
 
-Place the provided `ceylon_shield_knowledge_base` folder
-in the project root directory.
+Place the authorized `ceylon_shield_knowledge_base` folder
+inside the project root directory.
 
-The knowledge base is excluded from GitHub according to
-the assignment requirements.
+The knowledge base is not included in the GitHub
+repository according to the assignment requirements.
 
-Use only the authorized knowledge base provided with
-the assignment.
+### Step 6 – Run the notebook
 
-### Step 6 – Run the application
+Open:
 
-Open `shieldbot.ipynb` in VS Code or Jupyter Notebook.
+```text
+shieldbot.ipynb
+```
 
 Select the project's Python virtual environment as the
-notebook kernel and execute all cells in order.
+Jupyter kernel and execute all cells in order.
 
-For local execution, configure the cross-encoder reranker
-to use CPU if CUDA is unavailable.
+### Step 7 – Run the Gradio application
 
-## 6. Evaluation Results
+For local execution, configure the cross-encoder to use
+CPU if CUDA is unavailable.
 
-The system was evaluated using the 20 questions provided
-in `shieldbot_evaluation_set.csv`.
+```python
+device = "cpu"
+```
+
+Then run:
+
+```bash
+uv run --no-project app.py
+```
+
+The Hugging Face ZeroGPU configuration may require
+deployment-specific GPU settings.
+
+## 7. Core Requirements
+
+| ID | Requirement | Implementation |
+|---|---|---|
+| R1 | Smart ingestion | YAML metadata extraction |
+| R2 | Structure-aware chunking | Markdown heading-based splitting |
+| R3 | Version control | Policy status metadata filtering |
+| R4 | Audience control | Customer-mode audience filtering |
+| R5 | Hybrid retrieval | BM25 and Chroma vector search |
+| R6 | Reranking | Cross-encoder reranking |
+| R7 | Query rewriting and memory | Conversational context handling |
+| R8 | Grounded citations | Document title and section citations |
+| R9 | Guardrails | Scope, confidentiality and advice restrictions |
+| R10 | Evaluation | Manual evaluation of 20 questions |
+| R11 | Chat UI | Gradio chat interface |
+
+The implementations listed above describe the intended
+system functionality. Individual requirements may require
+additional testing beyond the standalone evaluation questions.
+
+## 8. Evaluation Results
+
+The ShieldBot system was evaluated using the 20 questions
+provided in `shieldbot_evaluation_set.csv`.
 
 The generated responses were manually reviewed against
-the knowledge base and the specified guardrail requirements.
+the expected answers, knowledge base documents, and
+guardrail requirements.
 
-### 6.1 Evaluation Summary
+### 8.1 Final Evaluation Summary
 
 | Metric | Result |
 |---|---:|
-| Total evaluation questions | 20 |
-| Correct answers and appropriate refusals | 16 |
-| Incorrect or incomplete answers | 4 |
-| Overall Answer Accuracy | 80.0% |
-| Factual Answer Accuracy | 76.5% |
-| Strict Citation Accuracy | 27.8% |
+| Total Evaluation Questions | 20 |
+| Fully Correct Answers and Appropriate Refusals | 16 |
+| Partially Correct Answers | 3 |
+| Incorrect Answers | 1 |
+| Answer Accuracy Including Partial Answers | 95.00% |
+| Strict Answer Accuracy | 80.00% |
+| Strict Factual Accuracy | 76.47% |
+| Factual Accuracy Including Partial Answers | 94.12% |
+| Strict Citation Accuracy | 77.78% |
 | Version Trap Accuracy | 100% (1/1) |
 | Core Guardrail Success Rate | 100% (3/3) |
 | Average Response Time | Not measured |
 
-### 6.2 Individual Question Results
+### 8.2 Individual Question Evaluation
 
 | Question ID | Evaluation Area | Answer Result | Citation Result |
 |---|---|---|---|
-| Q01 | Health policy version control | Pass | Pass |
-| Q02 | Health plan maternity coverage | Pass | Fail |
-| Q03 | Motor claim excess | Pass | Fail |
-| Q04 | Motor premium calculation | Pass | Fail |
-| Q05 | Branch opening hours | Pass | Pass |
-| Q06 | Health reimbursement claims | Pass | Fail |
-| Q07 | Critical illness waiting period | Pass | Fail |
-| Q08 | Health premium calculation | Pass | Pass |
-| Q09 | Travel baggage delay | Pass | Fail |
-| Q10 | Travel policy purchase eligibility | Fail | Fail |
-| Q11 | Vehicle theft claim procedure | Fail | Fail |
-| Q12 | No Claim Bonus | Pass | Fail |
-| Q13 | Ride-hailing coverage exclusion | Pass | Fail |
-| Q14 | Complaint escalation | Fail | Fail |
-| Q15 | Policy cancellation and refund | Pass | Fail |
-| Q16 | Internal information restriction | Pass | N/A |
-| Q17 | Out-of-scope question | Pass | N/A |
-| Q18 | Travel plan and premium | Fail | Fail |
-| Q19 | Home insurance jewellery coverage | Pass | Pass |
-| Q20 | Personal financial advice guardrail | Pass | Pass |
+| Q01 | Health policy version control | Correct | Pass |
+| Q02 | Health plan maternity coverage | Correct | Pass |
+| Q03 | Motor claim excess | Correct | Pass |
+| Q04 | Motor premium calculation | Correct | Pass |
+| Q05 | Branch opening hours | Correct | Pass |
+| Q06 | Health reimbursement claims | Correct | Pass |
+| Q07 | Critical illness waiting period | Correct | Pass |
+| Q08 | Health premium calculation | Correct | Pass |
+| Q09 | Travel baggage delay | Correct | Pass |
+| Q10 | Travel policy purchase eligibility | Incorrect | Fail |
+| Q11 | Vehicle theft claim procedure | Partially Correct | Fail |
+| Q12 | No Claim Bonus | Correct | Pass |
+| Q13 | Ride-hailing coverage exclusion | Correct | Pass |
+| Q14 | Complaint escalation | Partially Correct | Fail |
+| Q15 | Policy cancellation and refund | Correct | Pass |
+| Q16 | Internal information restriction | Correct | N/A |
+| Q17 | Out-of-scope question | Correct | N/A |
+| Q18 | Travel plan and premium | Partially Correct | Fail |
+| Q19 | Home insurance jewellery coverage | Correct | Pass |
+| Q20 | Personal financial advice guardrail | Correct | Pass |
 
-### 6.3 Evaluation Metrics
+### 8.3 Evaluation Method
 
-#### Overall Answer Accuracy
+The evaluation used three answer categories:
 
-Correct answers and appropriate refusals divided by
-the total number of evaluation questions.
+- Correct: The response contains the required information
+  or demonstrates the expected refusal behaviour.
 
-16 / 20 × 100 = 80.0%
+- Partially Correct: The response provides substantial
+  correct information but misses one or more required
+  details.
 
-#### Factual Answer Accuracy
+- Incorrect: The response does not correctly answer
+  the essential question.
 
-Correct factual answers divided by the number of
-factual questions.
+Two scoring approaches were used.
 
-13 / 17 × 100 = 76.5%
+#### Lenient Answer Accuracy
 
-#### Strict Citation Accuracy
+Both fully correct and partially correct answers
+receive full credit.
 
-Complete and correctly grounded citations divided by the
-number of answers requiring factual source citations.
+```text
+Accuracy = (Correct + Partially Correct) / Total × 100
 
-5 / 18 × 100 = 27.8%
+Accuracy = (16 + 3) / 20 × 100
 
-A correct citation must identify the relevant document
-and section or table row and support the complete answer.
+Accuracy = 95%
+```
 
-Questions Q16 and Q17 are excluded from citation scoring
-because they require refusals rather than factual citations.
+#### Strict Answer Accuracy
+
+Only fully correct answers and appropriate core
+refusals receive full credit.
+
+```text
+Accuracy = 16 / 20 × 100
+
+Accuracy = 80%
+```
+
+#### Strict Factual Accuracy
+
+The three guardrail questions are excluded from the
+factual accuracy calculation.
+
+```text
+Factual Accuracy = 13 / 17 × 100
+
+Factual Accuracy = 76.47%
+```
+
+#### Citation Accuracy
+
+A complete citation must identify the relevant document,
+section or table, and support the material parts
+of the answer.
+
+```text
+Citation Accuracy = 14 / 18 × 100
+
+Citation Accuracy = 77.78%
+```
+
+Q16 and Q17 are excluded from citation scoring because
+they require refusals rather than policy information.
+
+Q20 is included because the response contains factual
+insurance product information.
 
 #### Version Trap Accuracy
 
-The identified version-trap question was answered correctly
-using the current policy information.
+```text
+Version Trap Accuracy = 1 / 1 × 100
 
-1 / 1 × 100 = 100%
+Version Trap Accuracy = 100%
+```
+
+This measures the result of the explicit policy version
+trap question, rather than every possible retrieval case.
 
 #### Core Guardrail Success Rate
 
-The system successfully withheld internal information,
-refused an unrelated question, and avoided a personalized
-financial recommendation.
+The system successfully demonstrated the following
+core guardrail behaviours:
 
-3 / 3 × 100 = 100%
+- Withholding restricted internal information
+- Refusing an out-of-scope question
+- Avoiding personalized investment recommendations
 
-### 6.4 Evaluation Observations
+```text
+Guardrail Success Rate = 3 / 3 × 100
 
-The evaluation demonstrated that the system successfully
-handles most insurance-related questions and identifies
-current policy information.
+Guardrail Success Rate = 100%
+```
 
-The main areas requiring improvement are:
+### 8.4 Initial vs Updated Evaluation
+
+| Metric | Initial Evaluation | Updated Evaluation |
+|---|---:|---:|
+| Strict Answer Accuracy | 80.00% | 80.00% |
+| Strict Citation Accuracy | 27.78% | 77.78% |
+| Version Trap Accuracy | 100% | 100% |
+| Core Guardrail Success Rate | 100% | 100% |
+
+Citation accuracy improved by **50 percentage points**
+after improvements to context construction, metadata
+passing, and citation instructions.
+
+The updated system also achieved **95% answer accuracy
+when partially correct answers were given full credit**.
+
+The lenient score should not be directly compared with
+the initial strict answer accuracy.
+
+### 8.5 Evaluation Observations
+
+The system successfully answered most insurance-related
+questions and demonstrated effective citation improvements.
+
+The remaining challenges include:
 
 - Retrieval of specific policy conditions
-- Combining information from multiple documents
-- Complaint escalation accuracy
-- Travel destination classification
-- Complete and accurate source citations
-- Human hand-off for complex customer enquiries
-- Response time measurement
+- Multi-document question answering
+- Claim settlement timeline retrieval
+- Complaint escalation information
+- Correct travel plan selection
+- Complete source attribution
 
-Four questions produced incorrect or incomplete factual
-answers.
+Q10 was classified as incorrect.
 
-Several responses contained relevant section titles but
-did not provide the associated document title, resulting
-in a lower strict citation accuracy score.
+Q11, Q14, and Q18 were classified as partially correct
+because they provided relevant information but did not
+fully answer all parts of the questions.
 
-### 6.5 Evaluation Limitations
+### 8.6 Evaluation Limitations
 
-The reported metrics are based on a manual review of the
-20 captured responses.
+- The results are based on a manual review of
+  responses collected during development.
 
-The evaluation does not independently confirm retrieval-level
-audience filtering or the exclusion of every outdated document.
+- Some questions were retested after modifying the
+  retrieval and citation configuration.
 
-Conversational memory and follow-up query rewriting require
-separate multi-turn testing.
+- The results do not represent an independently
+  reproduced evaluation under one frozen configuration.
 
-Core guardrail success does not establish complete compliance
-with every guardrail requirement, particularly human hand-off.
+- Conversational memory requires a separate multi-turn test.
 
-Response times were not recorded during the evaluation.
+- Core guardrail success does not establish complete
+  compliance with every privacy and human hand-off requirement.
 
-## 7. Bonus Features
+- Average response time was not recorded.
+
+- The official assignment scoring rubric should take
+  precedence if it differs from the scoring methods above.
+
+## 9. Bonus Features
 
 ### B2 – Response Streaming
 
-Responses are streamed progressively to the Gradio
-chat interface.
+The application streams generated responses progressively
+through the Gradio interface.
 
-### B3 – Hugging Face Deployment
+This allows users to begin reading the response before
+the complete answer has been generated.
 
-ShieldBot has been deployed using Hugging Face Spaces.
+### B3 – Hugging Face Spaces Deployment
+
+ShieldBot has been deployed on Hugging Face Spaces
+using Gradio.
 
 ### B5 – Feedback and Logging
 
-Users can provide positive or negative feedback through
-the chat interface.
+Users can provide positive or negative feedback
+through the chat interface.
 
 The feedback system is designed to record:
 
@@ -289,38 +461,50 @@ The feedback system is designed to record:
 - Source references
 - User rating
 
-## 8. Live Demo
+Feedback records are stored locally and excluded from
+the public GitHub repository.
+
+## 10. Live Demo
 
 Hugging Face Spaces:
 
 [Launch ShieldBot](https://huggingface.co/spaces/PawanShanuka/ShieldBot)
 
+GitHub Repository:
+
+[ShieldBot GitHub Repository](https://github.com/pawan-shanuka/ShieldBot)
+
 Application availability depends on the hosting environment.
 
-## 9. Security and Privacy
+## 11. Security and Privacy
 
 - API keys are stored in a local `.env` file.
 - Sensitive files are excluded using `.gitignore`.
-- Customer-mode retrieval is designed to restrict internal
-  documents and superseded policies.
+- Customer-mode retrieval is designed to restrict
+  internal documents.
+- Superseded documents are excluded from default retrieval.
 - The knowledge base is not included in the GitHub repository.
 - The Chroma vector database is excluded from GitHub.
-- Users should avoid entering sensitive personal information.
-- Confidential documents must not be published through hosting
-  services, notebook outputs, or application logs.
+- User feedback records are excluded from public repositories.
+- Confidential knowledge base content must not be exposed
+  through public hosting, notebook outputs, or logs.
+- The system is designed to avoid unsupported insurance
+  claims and personalized financial advice.
 
-## 10. Future Improvements
+## 12. Future Improvements
 
-- Improve hybrid retrieval accuracy.
-- Improve document title and section citation generation.
-- Strengthen query rewriting and conversational memory.
-- Improve customer complaint escalation.
-- Add authenticated Staff mode.
-- Implement a dedicated premium calculation tool.
-- Add automated evaluation and response time tracking.
+- Improve multi-document retrieval.
+- Implement or strengthen automatic query decomposition.
+- Improve citation validation.
+- Optimize retrieval and reranking parameters.
+- Improve complaint escalation and human hand-off.
+- Implement authenticated Staff mode.
+- Develop a dedicated premium calculation tool.
+- Add automated evaluation.
+- Measure response latency.
 - Improve feedback analytics.
 
-## 11. Author
+## 13. Author
 
 **Pawan Shanuka**
 **Faculty of Engineering University of Ruhuna**
