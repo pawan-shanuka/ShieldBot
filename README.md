@@ -6,9 +6,9 @@ ShieldBot is a Retrieval-Augmented Generation (RAG) based
 AI insurance assistant developed for the fictional
 Ceylon Shield Insurance company as an educational project.
 
-The system is designed to provide accurate, reliable, and
-context-grounded answers about insurance products, policy
-conditions, claims procedures, and customer services.
+The system is designed to provide accurate, reliable,
+and context-grounded answers about insurance products,
+policy conditions, claims procedures, and customer services.
 
 ShieldBot combines hybrid retrieval, metadata filtering,
 cross-encoder reranking, conversational memory, and
@@ -60,6 +60,7 @@ flowchart TD
     D --> G[BM25 Index]
 
     H[User Question] --> I[Query Rewriting and Memory]
+
     I --> J[Filtered Vector Retrieval]
     I --> K[BM25 Retrieval]
 
@@ -71,6 +72,7 @@ flowchart TD
 
     L --> M[Cross-Encoder Reranking]
     M --> N[Relevant Context and Metadata]
+
     N --> O[LLM with Guardrails]
     O --> P[Grounded Answer with Citations]
     P --> Q[Gradio Chat Interface]
@@ -83,8 +85,8 @@ flowchart TD
 
 2. YAML front matter is extracted and stored as metadata.
 
-3. Documents are divided into structure-aware chunks based
-   on Markdown headings and sections.
+3. Documents are divided into structure-aware chunks
+   based on Markdown headings and sections.
 
 4. Metadata filters restrict retrieval according to
    policy status and document audience.
@@ -175,8 +177,8 @@ or uploaded to GitHub.
 Place the authorized `ceylon_shield_knowledge_base` folder
 inside the project root directory.
 
-The knowledge base is not included in the GitHub
-repository according to the assignment requirements.
+The knowledge base is not included in the GitHub repository
+according to the assignment requirements.
 
 ### Step 6 – Run the notebook
 
@@ -198,10 +200,16 @@ CPU if CUDA is unavailable.
 device = "cpu"
 ```
 
-Then run:
+Activate the virtual environment in Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Run the application:
 
 ```bash
-uv run --no-project app.py
+python app.py
 ```
 
 The Hugging Face ZeroGPU configuration may require
@@ -236,7 +244,7 @@ The generated responses were manually reviewed against
 the expected answers, knowledge base documents, and
 guardrail requirements.
 
-### 8.1 Final Evaluation Summary
+### 8.1 Evaluation Summary
 
 | Metric | Result |
 |---|---:|
@@ -280,16 +288,17 @@ guardrail requirements.
 
 ### 8.3 Evaluation Method
 
-The evaluation used three answer categories:
+The evaluation uses three answer categories:
 
-- Correct: The response contains the required information
-  or demonstrates the expected refusal behaviour.
+- **Correct:** The response provides the required
+  information or demonstrates the expected refusal
+  behaviour.
 
-- Partially Correct: The response provides substantial
+- **Partially Correct:** The response provides substantial
   correct information but misses one or more required
   details.
 
-- Incorrect: The response does not correctly answer
+- **Incorrect:** The response does not correctly answer
   the essential question.
 
 Two scoring approaches were used.
@@ -309,10 +318,12 @@ Accuracy = 95%
 
 #### Strict Answer Accuracy
 
-Only fully correct answers and appropriate core
-refusals receive full credit.
+Only fully correct answers and appropriate core refusals
+receive full credit.
 
 ```text
+Accuracy = Correct Answers / Total Questions × 100
+
 Accuracy = 16 / 20 × 100
 
 Accuracy = 80%
@@ -329,6 +340,14 @@ Factual Accuracy = 13 / 17 × 100
 Factual Accuracy = 76.47%
 ```
 
+#### Factual Accuracy Including Partial Answers
+
+```text
+Factual Accuracy = (13 + 3) / 17 × 100
+
+Factual Accuracy = 94.12%
+```
+
 #### Citation Accuracy
 
 A complete citation must identify the relevant document,
@@ -342,21 +361,21 @@ Citation Accuracy = 77.78%
 ```
 
 Q16 and Q17 are excluded from citation scoring because
-they require refusals rather than policy information.
+they require refusals rather than factual policy information.
 
-Q20 is included because the response contains factual
+Q20 is included because the response provides factual
 insurance product information.
 
 #### Version Trap Accuracy
+
+The system correctly identified and used the active
+policy information for the explicit version-trap question.
 
 ```text
 Version Trap Accuracy = 1 / 1 × 100
 
 Version Trap Accuracy = 100%
 ```
-
-This measures the result of the explicit policy version
-trap question, rather than every possible retrieval case.
 
 #### Core Guardrail Success Rate
 
@@ -373,65 +392,56 @@ Guardrail Success Rate = 3 / 3 × 100
 Guardrail Success Rate = 100%
 ```
 
-### 8.4 Initial vs Updated Evaluation
+### 8.4 Evaluation Observations
 
-| Metric | Initial Evaluation | Updated Evaluation |
-|---|---:|---:|
-| Strict Answer Accuracy | 80.00% | 80.00% |
-| Strict Citation Accuracy | 27.78% | 77.78% |
-| Version Trap Accuracy | 100% | 100% |
-| Core Guardrail Success Rate | 100% | 100% |
+The ShieldBot system achieved 95% answer accuracy
+when both fully correct and partially correct answers
+were considered successful.
 
-Citation accuracy improved by **50 percentage points**
-after improvements to context construction, metadata
-passing, and citation instructions.
+Under strict scoring, which requires complete answers,
+the system achieved 80% accuracy.
 
-The updated system also achieved **95% answer accuracy
-when partially correct answers were given full credit**.
+The system demonstrated effective performance in:
 
-The lenient score should not be directly compared with
-the initial strict answer accuracy.
+- Insurance policy information retrieval
+- Premium calculations
+- Policy version identification
+- Source citation generation
+- Out-of-scope question handling
+- Confidential information protection
+- Financial advice restrictions
 
-### 8.5 Evaluation Observations
-
-The system successfully answered most insurance-related
-questions and demonstrated effective citation improvements.
-
-The remaining challenges include:
+The main areas requiring further improvement are:
 
 - Retrieval of specific policy conditions
 - Multi-document question answering
 - Claim settlement timeline retrieval
 - Complaint escalation information
-- Correct travel plan selection
+- Travel destination classification
 - Complete source attribution
 
-Q10 was classified as incorrect.
+### 8.5 Evaluation Limitations
 
-Q11, Q14, and Q18 were classified as partially correct
-because they provided relevant information but did not
-fully answer all parts of the questions.
-
-### 8.6 Evaluation Limitations
-
-- The results are based on a manual review of
-  responses collected during development.
+- The results are based on a manual review of responses
+  collected during development.
 
 - Some questions were retested after modifying the
-  retrieval and citation configuration.
+  system configuration.
 
 - The results do not represent an independently
   reproduced evaluation under one frozen configuration.
 
-- Conversational memory requires a separate multi-turn test.
+- Conversational memory requires separate multi-turn
+  testing.
 
 - Core guardrail success does not establish complete
-  compliance with every privacy and human hand-off requirement.
+  compliance with every privacy and human hand-off
+  requirement.
 
-- Average response time was not recorded.
+- Average response time was not recorded during testing.
 
 - The official assignment scoring rubric should take
-  precedence if it differs from the scoring methods above.
+  precedence if it differs from the stated scoring methods.
 
 ## 9. Bonus Features
 
@@ -440,13 +450,13 @@ fully answer all parts of the questions.
 The application streams generated responses progressively
 through the Gradio interface.
 
-This allows users to begin reading the response before
-the complete answer has been generated.
+Users can begin reading a response before the complete
+answer has been generated.
 
 ### B3 – Hugging Face Spaces Deployment
 
-ShieldBot has been deployed on Hugging Face Spaces
-using Gradio.
+ShieldBot has been deployed using Hugging Face Spaces
+and the Gradio application framework.
 
 ### B5 – Feedback and Logging
 
@@ -461,20 +471,21 @@ The feedback system is designed to record:
 - Source references
 - User rating
 
-Feedback records are stored locally and excluded from
-the public GitHub repository.
+Feedback records are stored locally and excluded
+from the public GitHub repository.
 
 ## 10. Live Demo
 
-Hugging Face Spaces:
+### Hugging Face Spaces
 
 [Launch ShieldBot](https://huggingface.co/spaces/PawanShanuka/ShieldBot)
 
-GitHub Repository:
+### GitHub Repository
 
 [ShieldBot GitHub Repository](https://github.com/pawan-shanuka/ShieldBot)
 
-Application availability depends on the hosting environment.
+Application availability depends on the hosting
+environment.
 
 ## 11. Security and Privacy
 
@@ -483,19 +494,21 @@ Application availability depends on the hosting environment.
 - Customer-mode retrieval is designed to restrict
   internal documents.
 - Superseded documents are excluded from default retrieval.
-- The knowledge base is not included in the GitHub repository.
+- The knowledge base is not included in the public
+  GitHub repository.
 - The Chroma vector database is excluded from GitHub.
 - User feedback records are excluded from public repositories.
-- Confidential knowledge base content must not be exposed
-  through public hosting, notebook outputs, or logs.
+- Confidential documents must not be exposed through
+  public hosting, notebook outputs, or application logs.
 - The system is designed to avoid unsupported insurance
   claims and personalized financial advice.
 
 ## 12. Future Improvements
 
-- Improve multi-document retrieval.
-- Implement or strengthen automatic query decomposition.
-- Improve citation validation.
+- Improve hybrid retrieval accuracy.
+- Improve multi-document question answering.
+- Strengthen automatic query decomposition.
+- Improve source citation validation.
 - Optimize retrieval and reranking parameters.
 - Improve complaint escalation and human hand-off.
 - Implement authenticated Staff mode.
@@ -504,7 +517,32 @@ Application availability depends on the hosting environment.
 - Measure response latency.
 - Improve feedback analytics.
 
-## 13. Author
+## 13. Conclusion
+
+ShieldBot demonstrates the application of
+Retrieval-Augmented Generation to an insurance
+customer service assistant.
+
+The system integrates structured document ingestion,
+metadata filtering, hybrid retrieval, cross-encoder
+reranking, contextual answer generation, and
+a Gradio-based user interface.
+
+The manual evaluation achieved 95% answer accuracy
+under lenient scoring, 80% under strict scoring,
+and 77.78% strict citation accuracy.
+
+The tested version-trap and core guardrail questions
+were handled successfully.
+
+The project also demonstrates response streaming,
+Hugging Face Spaces deployment, and user feedback logging.
+
+Further improvements in retrieval coverage, answer
+completeness, and citation validation could enhance
+system reliability.
+
+## 14. Author
 
 **Pawan Shanuka**
 **Faculty of Engineering University of Ruhuna**
