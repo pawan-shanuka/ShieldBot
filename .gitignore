@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+ceylon_shield_knowledge_base/
+ragproject1_db/
+feedback.csv
