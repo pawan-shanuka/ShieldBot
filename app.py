@@ -372,9 +372,6 @@ def save_feedback(history, data: gr.LikeData):
 
 
 
-        # ---------- UI ----------
-# ---------- FEEDBACK + UI ----------
-# Place this after your chat() function. It needs: gr, csv, Path and datetime.
 import gradio as gr
 import csv
 from pathlib import Path
