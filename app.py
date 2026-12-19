@@ -750,13 +750,7 @@ with gr.Blocks(title="Ceylon Shield Assistant") as demo:
                     show_label=False,
                     container=False,
                     scale=7,
-                ),
-                examples=[
-                    "How do I make a claim?",
-                    "What is not covered under my policy?",
-                    "How do I renew my policy?",
-                    "How can I contact customer service?",
-                ],
+                )
             )
 
     gr.HTML(FINEPRINT)
